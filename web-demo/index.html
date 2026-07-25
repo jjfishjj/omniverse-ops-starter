@@ -100,11 +100,22 @@
             <dl class="asset-metrics" id="asset-metrics"></dl>
           </section>
           <section class="panel-section pipeline-section">
-            <p class="section-label">Pipeline</p>
+            <p class="section-label">Workflow Tour</p>
             <div class="pipeline-detail" id="pipeline-detail" aria-live="polite">
               <strong id="pipeline-title">JSON Layout</strong>
               <p id="pipeline-copy">Factory layout JSON drives the visible equipment, sensors, zones, and AMR data.</p>
               <dl id="pipeline-effects"></dl>
+            </div>
+            <div class="tour-panel" id="tour-panel" aria-live="polite">
+              <div class="tour-meter">
+                <span id="tour-status">Ready · 7-step guided demo</span>
+                <i id="tour-progress"></i>
+              </div>
+              <div class="tour-controls" aria-label="Guided demo controls">
+                <button class="tour-button primary" id="start-tour" type="button">Start Tour</button>
+                <button class="tour-button" id="tour-next" type="button">Next</button>
+                <button class="tour-button" id="tour-stop" type="button" disabled>Stop</button>
+              </div>
             </div>
             <div class="pipeline" id="pipeline">
               <button class="pipeline-step active" data-pipeline="json" type="button" aria-pressed="true">

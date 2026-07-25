@@ -613,6 +613,80 @@ h2 {
   text-align: right;
 }
 
+.tour-panel {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.tour-panel.running {
+  border-color: rgba(25, 150, 106, 0.38);
+  background: rgba(25, 150, 106, 0.08);
+}
+
+.tour-meter {
+  display: grid;
+  gap: 7px;
+}
+
+.tour-meter span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 850;
+}
+
+.tour-meter::after {
+  content: "";
+  grid-row: 2;
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.tour-meter i {
+  grid-row: 2;
+  display: block;
+  z-index: 1;
+  width: 0%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  transition: width 260ms ease;
+}
+
+.tour-controls {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 0.8fr;
+  gap: 7px;
+}
+
+.tour-button {
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 850;
+}
+
+.tour-button.primary {
+  border-color: rgba(37, 99, 235, 0.36);
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--blue);
+}
+
+.tour-button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+
 .guided-pulse {
   outline: 3px solid rgba(37, 99, 235, 0.32);
   box-shadow: 0 0 0 7px rgba(37, 99, 235, 0.1);

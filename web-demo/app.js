@@ -169,6 +169,10 @@ const state = {
   },
   hitTargets: [],
   throughputHistory: Array.from({ length: 24 }, (_, index) => 860 + Math.round(Math.sin(index / 2) * 48)),
+  tour: {
+    running: false,
+    index: 0,
+  },
 };
 
 const canvas = document.querySelector("#factory-canvas");
@@ -199,6 +203,16 @@ const layerCopy = document.querySelector("#layer-copy");
 const pipelineTitle = document.querySelector("#pipeline-title");
 const pipelineCopy = document.querySelector("#pipeline-copy");
 const pipelineEffects = document.querySelector("#pipeline-effects");
+const tourPanel = document.querySelector("#tour-panel");
+const tourStatus = document.querySelector("#tour-status");
+const tourProgress = document.querySelector("#tour-progress");
+const startTour = document.querySelector("#start-tour");
+const tourNext = document.querySelector("#tour-next");
+const tourStop = document.querySelector("#tour-stop");
+
+const TOUR_SEQUENCE = ["json", "usd", "telemetry", "isaac", "stage", "kit", "web"];
+const TOUR_INTERVAL_MS = 4200;
+let tourTimer = null;
 
 const LAYER_INFO = {
   equipment: {
@@ -801,6 +815,65 @@ function activatePipelineStep(stepId, options = {}) {
   if (options.focus !== false) guideFocus(step.focus);
 }
 
+function renderTourState(message) {
+  const stepId = TOUR_SEQUENCE[state.tour.index] || TOUR_SEQUENCE[0];
+  const stepTitle = PIPELINE_STEPS[stepId]?.title || "Workflow";
+  const progress = ((state.tour.index + 1) / TOUR_SEQUENCE.length) * 100;
+  tourPanel.classList.toggle("running", state.tour.running);
+  startTour.disabled = state.tour.running;
+  tourStop.disabled = !state.tour.running;
+  tourProgress.style.width = `${progress}%`;
+  tourStatus.textContent =
+    message || `${state.tour.running ? "Playing" : "Ready"} · ${state.tour.index + 1}/${TOUR_SEQUENCE.length} · ${stepTitle}`;
+}
+
+function setTourStep(index, options = {}) {
+  state.tour.index = Math.max(0, Math.min(index, TOUR_SEQUENCE.length - 1));
+  activatePipelineStep(TOUR_SEQUENCE[state.tour.index], { focus: options.focus !== false });
+  renderTourState();
+}
+
+function clearTourTimer() {
+  if (tourTimer) window.clearTimeout(tourTimer);
+  tourTimer = null;
+}
+
+function scheduleTourStep() {
+  clearTourTimer();
+  if (!state.tour.running) return;
+  tourTimer = window.setTimeout(() => {
+    if (state.tour.index >= TOUR_SEQUENCE.length - 1) {
+      stopGuidedTour("Tour complete · choose any step to revisit");
+      return;
+    }
+    setTourStep(state.tour.index + 1);
+    scheduleTourStep();
+  }, TOUR_INTERVAL_MS);
+}
+
+function startGuidedTour() {
+  state.tour.running = true;
+  state.tour.index = 0;
+  state.running = true;
+  toggleIcon.textContent = "||";
+  toggleSim.setAttribute("aria-label", "Pause simulation");
+  setTourStep(0);
+  scheduleTourStep();
+}
+
+function stopGuidedTour(message = "Tour paused · continue with Next") {
+  clearTourTimer();
+  state.tour.running = false;
+  renderTourState(message);
+}
+
+function advanceGuidedTour() {
+  if (state.tour.running) clearTourTimer();
+  const nextIndex = state.tour.index >= TOUR_SEQUENCE.length - 1 ? 0 : state.tour.index + 1;
+  setTourStep(nextIndex);
+  if (state.tour.running) scheduleTourStep();
+}
+
 function renderKpis() {
   const sensors = state.layout.sensors;
   const warningCount = sensors.filter((sensor) => scenarioSensorValue(sensor) / sensor.threshold >= 0.92).length;
@@ -972,8 +1045,17 @@ function bindControls() {
   });
 
   document.querySelectorAll(".pipeline-step").forEach((button) => {
-    button.addEventListener("click", () => activatePipelineStep(button.dataset.pipeline));
+    button.addEventListener("click", () => {
+      stopGuidedTour("Manual step selected · continue with Next");
+      state.tour.index = Math.max(0, TOUR_SEQUENCE.indexOf(button.dataset.pipeline));
+      activatePipelineStep(button.dataset.pipeline);
+      renderTourState();
+    });
   });
+
+  startTour.addEventListener("click", startGuidedTour);
+  tourNext.addEventListener("click", advanceGuidedTour);
+  tourStop.addEventListener("click", () => stopGuidedTour());
 
   window.addEventListener("resize", resizeCanvas);
 }
@@ -1050,6 +1132,7 @@ async function init() {
   renderAll();
   activatePipelineStep("json", { focus: false });
   updateLayerReadout(null, false);
+  renderTourState("Ready · 7-step guided demo");
   connectTelemetry();
   updateLoop();
 }
