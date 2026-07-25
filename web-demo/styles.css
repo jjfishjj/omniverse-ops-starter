@@ -495,6 +495,137 @@ h2 {
   font-weight: 850;
 }
 
+.usd-inspector {
+  display: grid;
+  gap: 10px;
+}
+
+.usd-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.usd-summary div,
+.usd-prim-card {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.usd-summary span,
+.usd-prim-card span,
+.usd-layer-row span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.usd-summary strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.86rem;
+}
+
+.usd-variant-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.usd-variant-chip {
+  min-height: 32px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+.usd-variant-chip.active {
+  border-color: rgba(37, 99, 235, 0.42);
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--blue);
+}
+
+.usd-prim-card strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.usd-prim-card small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.usd-layer-stack {
+  display: grid;
+  gap: 6px;
+}
+
+.usd-layer-row {
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.usd-layer-row::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.usd-layer-row.muted {
+  color: var(--muted);
+  opacity: 0.62;
+}
+
+.usd-layer-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.usd-layer-row.muted::before {
+  background: var(--line);
+}
+
+.usd-layer-row.variant::before {
+  background: var(--blue);
+}
+
+.usd-layer-row strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+.usd-layer-row em {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
 .scenario-grid {
   display: grid;
   grid-template-columns: 1fr;

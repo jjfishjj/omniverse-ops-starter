@@ -209,10 +209,27 @@ const tourProgress = document.querySelector("#tour-progress");
 const startTour = document.querySelector("#start-tour");
 const tourNext = document.querySelector("#tour-next");
 const tourStop = document.querySelector("#tour-stop");
+const usdVariantSet = document.querySelector("#usd-variant-set");
+const usdActiveVariant = document.querySelector("#usd-active-variant");
+const usdVariantOptions = document.querySelector("#usd-variant-options");
+const usdSelectedPrim = document.querySelector("#usd-selected-prim");
+const usdPrimType = document.querySelector("#usd-prim-type");
+const usdLayerStack = document.querySelector("#usd-layer-stack");
 
 const TOUR_SEQUENCE = ["json", "usd", "telemetry", "isaac", "stage", "kit", "web"];
 const TOUR_INTERVAL_MS = 4200;
 let tourTimer = null;
+
+const USD_LAYER_STACK = [
+  { file: "factory_composed.usda", label: "root stage", status: "root", variant: true },
+  { file: "factory_base.usda", label: "meters, Z-up, floor, lights", status: "base" },
+  { file: "equipment.usda", label: "equipment prims", layer: "equipment" },
+  { file: "sensors.usda", label: "sensor prims", layer: "sensors" },
+  { file: "safety_zones.usda", label: "safety volumes", layer: "zones" },
+  { file: "flow_markers.usda", label: "material flow", layer: "flow" },
+  { file: "amr_scenario.usda", label: "AMR + Isaac metadata", layer: "robots" },
+  { file: "opsScenario", label: "variant set on /World", status: "variant", variant: true },
+];
 
 const LAYER_INFO = {
   equipment: {
@@ -272,7 +289,7 @@ const PIPELINE_STEPS = {
     effects: [
       ["Variant set", "opsScenario"],
       ["Visible change", "Peak Hour selected"],
-      ["Inspector", "Sensor values move toward watch state"],
+      ["Inspector", "Layer stack + selected prim update"],
     ],
     action: () => {
       state.scenario = "peak_hour";
@@ -283,7 +300,7 @@ const PIPELINE_STEPS = {
       renderAll();
       selectAssetById("Pressure_01");
     },
-    focus: "#scenario-grid",
+    focus: ".usd-inspector",
   },
   telemetry: {
     title: "WebSocket Telemetry",
@@ -396,6 +413,25 @@ function assetKind(asset) {
   if (state.amrRoutes.robots.includes(asset)) return "robot";
   if (state.amrRoutes.waypoints.includes(asset)) return "waypoint";
   return "flow";
+}
+
+function usdPathFor(asset) {
+  if (!asset) return "/World";
+  if (assetKind(asset) === "equipment") return `/World/Equipment/${asset.id}`;
+  if (assetKind(asset) === "sensor") return `/World/Sensors/${asset.id}`;
+  if (assetKind(asset) === "zone") return `/World/SafetyZones/${asset.id}`;
+  if (assetKind(asset) === "flow") return `/World/FlowMarkers/${asset.id}`;
+  if (assetKind(asset) === "waypoint") return `/World/AMRRoute/${asset.id}`;
+  if (assetKind(asset) === "robot") return `/World/Robots/${asset.id}`;
+  return `/World/${asset.id || "Unknown"}`;
+}
+
+function usdTypeFor(asset) {
+  if (!asset) return "Xform";
+  if (assetKind(asset) === "robot") return "Capsule";
+  if (assetKind(asset) === "zone") return "Cube";
+  if (assetKind(asset) === "waypoint" || assetKind(asset) === "sensor" || assetKind(asset) === "flow") return "Sphere";
+  return asset.kind === "sphere" ? "Sphere" : "Cube";
 }
 
 function activeScenario() {
@@ -648,28 +684,28 @@ function metricPairs(asset) {
     return [
       ["Value", `${value.toFixed(value < 10 ? 2 : 1)} ${asset.unit}`],
       ["Threshold", `${asset.threshold} ${asset.unit}`],
-      ["USD path", `/World/Sensors/${asset.id}`],
+      ["USD path", usdPathFor(asset)],
     ];
   }
   if (assetKind(asset) === "zone") {
     return [
       ["Opacity", `${Math.round((asset.opacity || 0) * 100)}%`],
       ["Footprint", `${asset.scale[0]}m x ${asset.scale[1]}m`],
-      ["USD path", `/World/SafetyZones/${asset.id}`],
+      ["USD path", usdPathFor(asset)],
     ];
   }
   if (assetKind(asset) === "flow") {
     return [
       ["Station", asset.id.replaceAll("_", " ")],
       ["Position", `${asset.translation[0]}m, ${asset.translation[1]}m`],
-      ["USD path", `/World/FlowMarkers/${asset.id}`],
+      ["USD path", usdPathFor(asset)],
     ];
   }
   if (assetKind(asset) === "waypoint") {
     return [
       ["Task", asset.task],
       ["Position", `${asset.translation[0]}m, ${asset.translation[1]}m`],
-      ["USD path", `/World/AMRRoute/${asset.id}`],
+      ["USD path", usdPathFor(asset)],
     ];
   }
   if (assetKind(asset) === "robot") {
@@ -678,14 +714,14 @@ function metricPairs(asset) {
       ["Payload", `${asset.payload_kg} kg`],
       ["Max speed", `${asset.max_speed_mps} m/s`],
       ["Next waypoint", amr?.next_waypoint || asset.route[0]],
-      ["USD path", `/World/Robots/${asset.id}`],
+      ["USD path", usdPathFor(asset)],
     ];
   }
   const metrics = Object.entries(asset.metrics || {}).map(([key, value]) => [
     key.replaceAll("_", " "),
     typeof value === "number" && value < 1 ? `${Math.round(value * 100)}%` : String(value),
   ]);
-  return [...metrics, ["USD path", `/World/Equipment/${asset.id}`]];
+  return [...metrics, ["USD path", usdPathFor(asset)]];
 }
 
 function selectAsset(asset) {
@@ -705,7 +741,53 @@ function selectAsset(asset) {
     row.append(dt, dd);
     assetMetrics.append(row);
   });
+  renderUsdInspector();
   draw();
+}
+
+function renderUsdVariantOptions() {
+  usdVariantOptions.innerHTML = "";
+  state.scenarios.variants.forEach((scenario) => {
+    const button = document.createElement("button");
+    button.className = `usd-variant-chip${scenario.id === state.scenario ? " active" : ""}`;
+    button.type = "button";
+    button.textContent = scenario.label;
+    button.setAttribute("aria-pressed", String(scenario.id === state.scenario));
+    button.addEventListener("click", () => setScenarioVariant(scenario.id));
+    usdVariantOptions.append(button);
+  });
+}
+
+function renderUsdLayerStack() {
+  usdLayerStack.innerHTML = "";
+  USD_LAYER_STACK.forEach((layer) => {
+    const active = layer.layer ? state.layers[layer.layer] : true;
+    const row = document.createElement("div");
+    row.className = `usd-layer-row${active ? "" : " muted"}${layer.variant ? " variant" : ""}`;
+    const main = document.createElement("div");
+    const text = document.createElement("strong");
+    const label = document.createElement("span");
+    const status = document.createElement("em");
+    main.className = "usd-layer-main";
+    text.textContent = layer.file;
+    label.textContent =
+      layer.status === "variant" ? `${layer.label} · ${state.scenario}` : layer.label;
+    status.textContent = active ? layer.status || "subLayer" : "hidden";
+    main.append(text, label);
+    row.append(main, status);
+    usdLayerStack.append(row);
+  });
+}
+
+function renderUsdInspector() {
+  const scenario = activeScenario();
+  const selected = state.selected || state.layout.equipment[0];
+  usdVariantSet.textContent = "opsScenario";
+  usdActiveVariant.textContent = scenario?.id || state.scenario;
+  usdSelectedPrim.textContent = usdPathFor(selected);
+  usdPrimType.textContent = `${usdTypeFor(selected)} · ${assetKind(selected)}`;
+  renderUsdVariantOptions();
+  renderUsdLayerStack();
 }
 
 function allInspectableAssets() {
@@ -732,6 +814,7 @@ function setLayerVisible(layer, visible) {
     button.setAttribute("aria-pressed", String(visible));
   }
   updateLayerReadout(layer);
+  renderUsdInspector();
 }
 
 function guideFocus(selector) {
@@ -785,6 +868,14 @@ function updateLayerReadout(layer, flash = true) {
     void layerReadout.offsetWidth;
     layerReadout.classList.add("flash");
   }
+}
+
+function setScenarioVariant(scenarioId) {
+  state.scenario = scenarioId;
+  state.telemetry = null;
+  renderScenarios();
+  renderAll();
+  updateLayerReadout(null, false);
 }
 
 function renderPipelineEffects(effects) {
@@ -954,13 +1045,7 @@ function renderScenarios() {
         ? `${Math.round((1 + scenario.oee_delta) * 87)}%`
         : `${Math.round((scenario.throughput_multiplier - 1) * 100)}%`;
     button.innerHTML = `<span>${scenario.label}</span><strong>${effect}</strong>`;
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".scenario").forEach((item) => item.classList.remove("active"));
-      button.classList.add("active");
-      state.scenario = scenario.id;
-      state.telemetry = null;
-      renderAll();
-    });
+    button.addEventListener("click", () => setScenarioVariant(scenario.id));
     scenarioGrid.append(button);
   });
 }
