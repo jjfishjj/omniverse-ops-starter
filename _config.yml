@@ -1,0 +1,10 @@
+theme: jekyll-theme-cayman
+title: omniverse ops starter
+description: >-
+  
+exclude:
+  - venv
+  - node_modules
+  - "*.py"
+  - "*.usda"
+  - requirements.txt
