@@ -1,0 +1,30 @@
+#usda 1.0
+(
+    defaultPrim = "Aircraft"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Aircraft" (kind = "group")
+{
+    def Xform "FO101"
+    {
+        def Capsule "Fuselage"
+        {
+            double radius = 2
+            double height = 30
+            double3 xformOp:rotateXYZ = (0, 90, 0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+            color3f[] primvars:displayColor = [(0.88, 0.91, 0.95)]
+        }
+        def Cube "Wings"
+        {
+            double3 xformOp:scale = (2, 17, 0.15)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.76, 0.82, 0.9)]
+        }
+    }
+    def Xform "FO202" (references = </Aircraft/FO101>) {}
+    def Xform "FO303" (references = </Aircraft/FO101>) {}
+    def Xform "FO404" (references = </Aircraft/FO101>) {}
+}

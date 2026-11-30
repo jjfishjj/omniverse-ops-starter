@@ -1,0 +1,39 @@
+name: Airport Digital Twin CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "demos/airport-digital-twin-demo/**"
+      - ".github/workflows/airport-demo-ci.yml"
+  pull_request:
+    paths:
+      - "demos/airport-digital-twin-demo/**"
+      - ".github/workflows/airport-demo-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demos/airport-digital-twin-demo
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: demos/airport-digital-twin-demo/requirements.txt
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run Python and browser-core checks
+        run: ./scripts/ci.sh
+      - name: Build runtime image
+        run: docker build --tag airport-digital-twin-demo:ci .

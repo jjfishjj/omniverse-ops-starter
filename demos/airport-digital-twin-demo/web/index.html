@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formosa Airport · Digital Twin Control</title>
+  <link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <p class="eyebrow">OPENUSD OPERATIONS LAB</p>
+          <h1>Formosa Airport <span>Digital Twin</span></h1>
+        </div>
+      </div>
+      <div class="system-state">
+        <span class="live-dot"></span>
+        <div><strong>SIMULATION ONLINE</strong><small id="last-update">等待資料</small></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="airport-portfolio panel" aria-label="多機場比較">
+        <div class="portfolio-head"><div><p class="section-label">AIRPORT PORTFOLIO</p><h2>多機場營運比較</h2></div><span class="data-badge">FICTIONAL PoC DATA</span></div>
+        <div id="airport-tabs" class="airport-tabs" role="tablist" aria-label="機場選擇"></div>
+        <div class="airport-overview">
+          <div class="airport-identity"><span id="airport-code">—</span><div><h3 id="airport-name">載入中…</h3><p id="airport-location">—</p></div></div>
+          <div id="airport-profile" class="airport-profile"></div><div id="airport-kpis" class="airport-kpis"></div>
+        </div>
+        <div class="compare-workbench">
+          <div class="compare-title"><div><strong>並排比較</strong><small>共同 KPI schema · 數值越優者會標示</small></div><div class="compare-selectors"><select id="compare-left" aria-label="比較機場一"></select><span>VS</span><select id="compare-right" aria-label="比較機場二"></select></div></div>
+          <div class="table-scroll"><table class="compare-table"><thead><tr><th>指標</th><th id="compare-left-name">機場一</th><th id="compare-right-name">機場二</th><th>差異（二－一）</th></tr></thead><tbody id="compare-table-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="dynamic-panel panel" aria-label="多機場動態模擬">
+        <div class="dynamic-head">
+          <div><p class="section-label">SYNCHRONIZED STRESS TEST</p><h2>多機場動態壓力模擬</h2></div>
+          <div class="dynamic-actions"><label for="sync-load">同步旅客負載 <select id="sync-load"><option value="100">100%</option><option value="150" selected>150%</option><option value="200">200%</option></select></label><button id="sync-omniverse" class="secondary-action">同步至 OpenUSD</button></div>
+        </div>
+        <div class="omniverse-status"><span id="omni-status-dot" class="omni-dot"></span><div><strong id="omni-status-title">OPENUSD BRIDGE READY</strong><small id="omni-status-detail">等待首次同步</small></div><span id="nucleus-mode" class="nucleus-mode">LOCAL ONLY</span><label><input id="auto-sync" type="checkbox" checked> 自動同步</label><code id="omni-layer">usd/runtime/live_session.usda</code></div>
+        <div class="feedback-status"><span class="feedback-arrow">OMNIVERSE → WEB</span><div><strong id="feedback-title">等待 Omniverse 回寫</strong><small id="feedback-detail">尚未收到 Stage 變更</small></div><span id="feedback-revision">REV 0</span><span id="feedback-connection">LISTENING</span></div>
+        <div class="permission-status">
+          <div><span class="feedback-arrow">DEPARTMENT LAYER</span><strong id="role-name">檢視者</strong></div>
+          <div class="identity-control"><span id="identity-name">尚未登入</span><small id="identity-provider">ENTERPRISE IDENTITY</small><button id="login-button">登入</button><button id="logout-button" hidden>登出</button></div>
+          <code id="role-layer">COMPOSED STAGE · READ ONLY</code>
+          <small id="role-capabilities">唯讀</small>
+        </div>
+        <div class="acl-audit-status" aria-live="polite">
+          <div><span class="section-label">NUCLEUS ACL AUDIT · READ ONLY</span><strong id="acl-audit-title">尚未執行稽核</strong><small id="acl-audit-time">請在 Omniverse Extension 執行 Audit Nucleus ACLs</small></div>
+          <div class="acl-audit-metrics"><button data-audit-filter="match" aria-label="查看一致 ACL 明細"><i>一致</i><b id="acl-match">0</b></button><button data-audit-filter="missing" aria-label="查看缺少 ACL 明細"><i>缺少</i><b id="acl-missing">0</b></button><button data-audit-filter="excess" aria-label="查看過度授權 ACL 明細"><i>過度授權</i><b id="acl-excess">0</b></button><button data-audit-filter="errors" aria-label="查看 ACL 讀取錯誤明細"><i>讀取錯誤</i><b id="acl-errors">0</b></button></div>
+          <span id="acl-overall" class="audit-badge not-run">NOT RUN</span>
+        </div>
+        <div class="acl-trend-panel">
+          <div class="acl-trend-head"><div><span class="section-label">ACL DRIFT HISTORY</span><strong>權限漂移趨勢</strong></div><label for="acl-history-range">時間範圍 <select id="acl-history-range"><option value="7">7天</option><option value="30" selected>30天</option><option value="90">90天</option><option value="365">1年</option></select></label></div>
+          <div class="acl-trend-content">
+            <div class="acl-trend-chart"><svg id="acl-trend-svg" viewBox="0 0 620 110" role="img" aria-label="ACL 風險分數趨勢圖"><line x1="12" y1="98" x2="608" y2="98"></line><polyline id="acl-trend-line" points=""></polyline><g id="acl-trend-points"></g></svg><div id="acl-trend-empty">累積兩次稽核後即可比較權限漂移</div></div>
+            <div class="acl-trend-kpis"><span><i>目前風險</i><b id="acl-risk-score">0</b></span><span><i>分數變化</i><b id="acl-risk-delta">0</b></span><span><i>新增差異</i><b id="acl-drift-new">0</b></span><span><i>已解除</i><b id="acl-drift-resolved">0</b></span></div>
+          </div>
+          <div id="acl-history-list" class="acl-history-list"></div>
+        </div>
+        <div class="event-timeline" id="event-timeline" aria-label="事件時間軸"></div>
+        <div class="live-event"><span id="event-state" class="event-state">BASELINE</span><div><strong id="event-title">基準營運</strong><p id="event-detail">正在載入事件…</p></div><time id="event-time">T+000</time></div>
+        <div id="dynamic-airport-grid" class="dynamic-airport-grid" aria-live="polite"></div>
+        <div class="decision-zone"><div><p class="section-label">DECISION SUPPORT</p><h3>營運決策建議</h3></div><div id="recommendation-list" class="recommendation-list"></div></div>
+      </section>
+
+      <section class="enterprise-status panel" aria-label="企業治理狀態">
+        <div><span>IDENTITY</span><strong id="enterprise-identity">SIGNED OUT</strong><small>後端 Session 與群組授權</small></div>
+        <div><span>NOTIFICATION</span><strong id="enterprise-notify">WEBHOOK READY</strong><small>Teams／Slack 高風險告警</small></div>
+        <div><span>AUDIT LEDGER</span><strong id="ledger-integrity">NOT VERIFIED</strong><small>SHA-256 雜湊鏈</small></div>
+        <div><span>NUCLEUS STAGING</span><strong id="staging-state">NOT PUBLISHED</strong><small id="staging-target">DRY RUN</small></div>
+        <div class="enterprise-actions"><button id="prepare-staging" class="secondary-action">準備 Staging</button><button id="retry-notifications" class="secondary-action">重送告警</button></div>
+      </section>
+
+      <section class="readiness-panel panel" aria-label="部署前準備精靈">
+        <div class="readiness-head"><div><p class="section-label">DEPLOYMENT READINESS WIZARD</p><h2>正式部署準備度</h2></div><strong id="readiness-score">0%</strong></div>
+        <div id="readiness-checks" class="readiness-checks"><div class="governance-empty">登入後檢查 Tenant、Nucleus、Webhook、憑證、群組與 SIEM</div></div>
+        <div class="readiness-footer"><span id="readiness-summary">尚未執行檢查</span><button id="sync-siem" class="secondary-action">立即同步 SIEM</button></div>
+      </section>
+
+      <section class="config-generator-panel panel" aria-label="部署設定檔產生器">
+        <div class="config-generator-head"><div><p class="section-label">SAFE CONFIGURATION BUNDLE</p><h2>部署設定檔產生器</h2></div><span class="data-badge">IDENTIFIERS ONLY</span></div>
+        <form id="config-generator-form" class="config-generator-form">
+          <label>身分供應商<select id="config-provider"><option value="entra">Microsoft Entra ID</option><option value="okta">Okta</option></select></label>
+          <label id="config-authority-label">Tenant ID<input id="config-authority" required value="00000000-0000-0000-0000-000000000000" autocomplete="off"></label>
+          <label>OIDC Client ID<input id="config-client-id" required value="11111111-1111-1111-1111-111111111111" autocomplete="off"></label>
+          <label>Nucleus 主機<input id="config-nucleus-host" required value="nucleus.company.example" autocomplete="off"></label>
+          <label>OpenUSD 專案路徑<input id="config-project-path" required value="Projects/AirportDigitalTwin" autocomplete="off"></label>
+          <label>核准的 Kit Image<input id="config-kit-image" required value="registry.company.example/omniverse/kit-approved:stable" autocomplete="off"></label>
+          <label>SIEM<select id="config-siem"><option value="sentinel">Microsoft Sentinel</option><option value="splunk">Splunk</option><option value="none">暫不設定</option></select></label>
+          <label id="config-siem-label">Sentinel Workspace ID<input id="config-siem-identifier" required value="22222222-2222-2222-2222-222222222222" autocomplete="off"></label>
+          <div class="config-generator-action"><button id="test-connectivity" class="secondary-action" type="button">測試設定與連線</button><button id="generate-config" class="primary-action" type="submit">產生並下載 ZIP</button><small>只接受非敏感識別資訊。請勿輸入密碼、Secret、Token、Webhook 或私鑰。</small></div>
+        </form>
+        <div class="config-output-list"><span>.env.example</span><span>oidc-gateway.example.yaml</span><span>compose.override.example.yaml</span><span>README.txt</span></div>
+        <div id="connectivity-results" class="connectivity-results" aria-live="polite"><div class="connectivity-empty">點擊「測試設定與連線」執行安全 Preflight；未列入 allowlist 的私人主機不會被連線。</div></div>
+        <div class="controlled-agent">
+          <div class="controlled-agent-head"><div><span>CONTROLLED RTX / OMNIVERSE AGENT FLEET</span><strong>Fleet Health 與短效憑證驗證</strong><small>持續監控多台受控主機；Web 不接收目標憑證或 Secret。</small></div><div><button id="seed-demo-fleet" class="secondary-action">載入 Fleet＋Identity Demo</button><button id="queue-agent-job" class="secondary-action">建立正式 Agent 工作</button><button id="run-demo-agent" class="secondary-action">執行 Demo 回執</button></div></div>
+          <div class="workload-identity-panel" aria-label="Agent Workload Identity">
+            <div class="workload-identity-head"><div><span>WORKLOAD IDENTITY TRUST</span><strong>每台 Agent 獨立 mTLS／OIDC 身分</strong><small>只保存公開指紋與 Claims 綁定；私鑰、Token 與 Gateway Secret 不進入 Web。</small></div><div><span id="workload-gateway-state" class="workload-trust-badge">GATEWAY NOT CONFIGURED</span><span id="legacy-token-state" class="workload-trust-badge safe">LEGACY TOKEN OFF</span></div></div>
+            <div id="workload-identity-summary" class="workload-summary"><span><small>TOTAL</small><strong>0</strong></span><span><small>ACTIVE</small><strong>0</strong></span><span><small>mTLS</small><strong>0</strong></span><span><small>OIDC</small><strong>0</strong></span><span><small>ROTATE DUE</small><strong>0</strong></span><span><small>REVOKED</small><strong>0</strong></span></div>
+            <div id="workload-identity-list" class="workload-identity-list"><div class="connectivity-empty">管理者登入後載入 Agent Workload Identity</div></div>
+            <div class="workload-policy">Gateway 驗證憑證／Token 後重新注入受信任 Claims · 輪替寬限最長 1 小時 · 撤銷後禁止 Heartbeat、領取工作、完成回執與 Production 證據</div>
+          </div>
+          <div id="agent-fleet" class="agent-fleet" aria-live="polite">
+            <div class="connectivity-empty">管理者登入後載入 Agent Fleet Health</div>
+          </div>
+          <section class="maintenance-window-panel" aria-label="Agent 維護時窗">
+            <div class="maintenance-window-head"><div><span>MAINTENANCE WINDOW</span><strong>預約時段與分批 Drain</strong><small>每批最多停用指定數量 Agent；前一批完成後才會進入下一批。</small></div><span class="data-badge">CAPACITY GUARD</span></div>
+            <form id="maintenance-window-form" class="maintenance-window-form">
+              <label>時窗名稱<input id="maintenance-window-name" required value="RTX Kit 維護波次"></label>
+              <label>開始時間<input id="maintenance-window-start" type="datetime-local" required></label>
+              <label>結束時間<input id="maintenance-window-end" type="datetime-local" required></label>
+              <label>每批最多停用<select id="maintenance-window-max"><option value="1" selected>1 台</option><option value="2">2 台</option><option value="3">3 台</option></select></label>
+              <label>Drain 策略<select id="maintenance-window-policy"><option value="SAFE_TRANSFER" selected>SAFE_TRANSFER 安全轉移</option><option value="WAIT">WAIT 等待完成</option></select></label>
+              <label>選擇 Agent<div id="maintenance-window-agents" class="maintenance-window-agents"><span>載入 Fleet 後選擇</span></div></label>
+              <label class="maintenance-window-reason">維護原因<input id="maintenance-window-reason" required value="Scheduled RTX / Omniverse maintenance"></label>
+              <div class="maintenance-window-action"><button id="create-maintenance-window" class="secondary-action" type="submit">建立維護時窗</button><small>時窗只保存非敏感識別資訊；實際執行仍需管理者逐批推進。</small></div>
+            </form>
+            <div id="maintenance-window-list" class="maintenance-window-list"><div class="connectivity-empty">管理者登入後載入維護時窗</div></div>
+          </section>
+          <section class="maintenance-evidence-panel" aria-label="Agent 維護稽核證據">
+            <div class="maintenance-evidence-head"><div><span>IMMUTABLE MAINTENANCE EVIDENCE</span><strong>Cordon／轉移／維護／恢復證據包</strong><small>以 SHA-256 Ledger 與套件簽章驗證完整性；不會修改 Agent 或 Nucleus 狀態。</small></div><div class="maintenance-evidence-actions"><button data-maintenance-export="pdf" class="secondary-action" type="button">PDF</button><button data-maintenance-export="csv" class="secondary-action" type="button">CSV</button><button data-maintenance-export="json" class="secondary-action" type="button">JSON</button></div></div>
+            <div id="maintenance-evidence-summary" class="maintenance-evidence-summary"><span>登入後載入證據統計</span></div>
+          </section>
+          <div class="agent-jobs-head"><div><span>DISPATCH QUEUE</span><strong>連線驗證工作與安全重派</strong></div><small>離線 Agent 的工作只能重派至版本相容且有容量的主機</small></div>
+          <div id="agent-job-list" class="agent-job-list"><div class="connectivity-empty">管理者登入後可建立受控主機驗證工作</div></div>
+        </div>
+        <div class="environment-management">
+          <div class="environment-head"><div><span>ENVIRONMENT CONTROL PLANE</span><strong>Development → Staging → Production</strong><small>Desired Profile、Agent Observed Snapshot、漂移與升級限制</small></div><span class="data-badge">PROMOTION ONLY</span></div>
+          <div id="environment-profiles" class="environment-profiles"><div class="connectivity-empty">管理者登入後載入環境 Profile</div></div>
+          <div class="environment-compare-head"><div><strong>Profile 差異比較</strong><small>所有欄位皆為非敏感識別資訊</small></div><div><select id="environment-compare-left"><option>DEVELOPMENT</option><option>STAGING</option><option>PRODUCTION</option></select><span>VS</span><select id="environment-compare-right"><option>DEVELOPMENT</option><option selected>STAGING</option><option>PRODUCTION</option></select></div></div>
+          <div id="environment-diff" class="environment-diff"><div class="connectivity-empty">尚未載入環境比較</div></div>
+          <div id="environment-rules" class="environment-rules"></div>
+        </div>
+      </section>
+
+      <section class="governance-panel panel" aria-label="ACL與USD治理工作台">
+        <div class="governance-head"><div><p class="section-label">GOVERNANCE CONTROL PLANE</p><h2>ACL 與 USD 變更治理</h2></div><span class="data-badge">READ-ONLY ACL · REVIEW-STAGE USD</span></div>
+        <div class="governance-grid">
+          <article class="governance-card">
+            <header><div><span>REPORT & BASELINE</span><h3>稽核報告與正式基準</h3></div><span id="baseline-state" class="governance-state">NO BASELINE</span></header>
+            <label>選擇 Snapshot<select id="governance-snapshot"><option value="latest">最新稽核</option></select></label>
+            <div class="governance-actions"><button data-export-format="pdf">PDF</button><button data-export-format="csv">CSV</button><button data-export-format="json">JSON</button><button id="set-baseline" class="accent-action">設為 Baseline</button></div>
+            <small id="baseline-detail">尚未指定正式 ACL 基準版本</small>
+          </article>
+          <article class="governance-card alert-card">
+            <header><div><span>HIGH-RISK ALERTS</span><h3>高風險 ACL 告警</h3></div><span id="alert-count" class="governance-state danger">0 UNREAD</span></header>
+            <div id="governance-alerts" class="governance-alerts"><div class="governance-empty">尚無高風險告警</div></div>
+          </article>
+        </div>
+        <div class="change-governance">
+          <article class="change-form-card">
+            <div><p class="section-label">DEPARTMENT SUBMISSION</p><h3>提出 USD 變更申請</h3></div>
+            <form id="change-request-form">
+              <label>申請部門<select id="change-department"><option value="operations">航務</option><option value="ground">地勤</option><option value="facilities">設施</option></select></label>
+              <label>申請標題<input id="change-title" maxlength="100" placeholder="例如：A2 維修關閉"></label>
+              <label>Prim Path<input id="change-prim" value="/Airport/Gates/A2"></label>
+              <label>USD Attribute<select id="change-attribute"></select></label>
+              <label>新值<input id="change-value" value="true"></label>
+              <label class="change-reason">變更原因<textarea id="change-reason" maxlength="500" rows="2" placeholder="說明營運原因、影響及回復條件"></textarea></label>
+              <button id="submit-change" type="submit" class="primary-action">送出審核</button>
+            </form>
+            <small id="change-form-hint">切換到航務、地勤或設施角色後可送出所屬部門申請。</small>
+          </article>
+          <article class="review-queue-card">
+            <div class="review-queue-head"><div><p class="section-label">MANAGEMENT REVIEW QUEUE</p><h3>跨部門審核與 Review Stage</h3></div><span id="pending-change-count" class="count-chip">0</span></div>
+            <div id="change-request-list" class="change-request-list"><div class="governance-empty">尚無變更申請</div></div>
+          </article>
+        </div>
+        <div class="promotion-governance">
+          <div><p class="section-label">FOUR-EYES RELEASE</p><h3>Review → Staging → Production</h3><small>申請人不得核准；需兩位不同管理者簽核後才產生部署 Manifest。</small></div>
+          <div class="promotion-actions"><button id="request-staging">申請發布至 Staging</button><button id="request-production">申請發布至 Production</button><button id="request-rollback">申請 Production 回復</button></div>
+          <div id="promotion-list" class="promotion-list"><div class="governance-empty">尚無發布申請</div></div>
+        </div>
+      </section>
+
+      <section class="command-strip" aria-label="情境控制">
+        <div class="scenario-tabs" role="tablist">
+          <button class="scenario-tab active" data-scenario="normal" role="tab" aria-selected="true"><span>01</span>正常營運</button>
+          <button class="scenario-tab" data-scenario="congestion" role="tab" aria-selected="false"><span>02</span>壅塞測試</button>
+          <button class="scenario-tab" data-scenario="gate_closure" role="tab" aria-selected="false"><span>03</span>A2關閉</button>
+        </div>
+        <button id="play-button" class="primary-action"><span class="play-icon">▶</span><span class="action-label">播放模擬</span></button>
+      </section>
+
+      <section class="whatif-panel panel" aria-label="What-if模擬控制台">
+        <div class="whatif-heading">
+          <div><p class="section-label">WHAT-IF CONTROL</p><h2>即時營運模擬</h2></div>
+          <button id="reset-whatif" class="secondary-action">重設參數</button>
+        </div>
+        <div class="whatif-controls">
+          <label class="control-block" for="passenger-volume">
+            <span><b>旅客量</b><output id="passenger-volume-output">100%</output></span>
+            <input id="passenger-volume" type="range" min="50" max="200" value="100" step="10">
+            <small>50%</small><small>200%</small>
+          </label>
+          <label class="control-block" for="counter-count">
+            <span><b>開放報到櫃檯</b><output id="counter-count-output">4</output></span>
+            <input id="counter-count" type="range" min="1" max="8" value="4" step="1">
+            <small>1個</small><small>8個</small>
+          </label>
+          <div class="gate-control">
+            <label for="flight-select"><span>指定航班</span><select id="flight-select" aria-label="指定航班"></select></label>
+            <span class="gate-arrow">→</span>
+            <label for="gate-select"><span>變更登機門</span><select id="gate-select" aria-label="變更登機門"><option>A1</option><option>A2</option><option>A3</option><option>A4</option></select></label>
+          </div>
+        </div>
+        <div class="whatif-impact" aria-live="polite">
+          <span><i>排隊</i><strong id="impact-queue">—</strong><small>人</small></span>
+          <span><i>平均等待</i><strong id="impact-wait">—</strong><small>min</small></span>
+          <span><i>平均步行</i><strong id="impact-walk">—</strong><small>min</small></span>
+          <span><i>誤機風險</i><strong id="impact-risk">—</strong><small>人</small></span>
+          <span><i>地勤需求</i><strong id="impact-staff">—</strong><small>人</small></span>
+          <span><i>登機門衝突</i><strong id="impact-gate-conflicts">—</strong><small>件</small></span>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="scene-panel panel">
+          <div class="panel-head">
+            <div><p class="section-label">LIVE APRON VIEW</p><h2>停機坪營運視圖</h2></div>
+            <div class="view-tools" aria-label="視圖控制">
+              <button id="toggle-labels" class="icon-button active" title="顯示標籤">Aa</button>
+              <button id="reset-view" class="icon-button" title="重設視圖">↺</button>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="airport-canvas" aria-label="機場停機坪動態場景"></canvas>
+            <div class="scene-overlay top-left"><span class="status-pill" id="scene-status">BASELINE</span><span id="scene-time">T+000 MIN</span></div>
+            <div id="gate-conflict-overlay" class="gate-conflict-overlay"><strong>GATE CONFLICT</strong><span>A2 ↔ A3</span></div>
+            <div class="scene-overlay bottom-left"><span class="legend-item"><i class="legend-aircraft"></i>航機</span><span class="legend-item"><i class="legend-passenger"></i>旅客</span><span class="legend-item"><i class="legend-route"></i>引導路徑</span><span class="legend-item"><i class="legend-alert"></i>衝突</span></div>
+          </div>
+          <div class="timeline-control">
+            <button id="step-back" class="timeline-button" aria-label="後退五分鐘">−5</button>
+            <input id="time-slider" type="range" min="0" max="140" value="0" step="1" aria-label="模擬時間">
+            <button id="step-forward" class="timeline-button" aria-label="前進五分鐘">+5</button>
+            <output id="time-output">00:00</output>
+          </div>
+        </article>
+
+        <aside class="metrics-column">
+          <article class="panel metrics-panel">
+            <div class="panel-head compact"><div><p class="section-label">SCENARIO HEALTH</p><h2>營運指標</h2></div><span id="scenario-health" class="health-badge pass">PASS</span></div>
+            <div class="metric-grid">
+              <div class="metric-card"><span>航班數</span><strong id="metric-flights">—</strong><small>FLIGHTS</small></div>
+              <div class="metric-card"><span>衝突事件</span><strong id="metric-conflicts">—</strong><small>EVENTS</small></div>
+              <div class="metric-card wide"><span>平均Turnaround</span><strong id="metric-turnaround">—</strong><small>目標 ≤ 55 MIN</small><div class="progress-track"><i id="turnaround-progress"></i></div></div>
+            </div>
+          </article>
+
+          <article class="panel conflict-panel">
+            <div class="panel-head compact"><div><p class="section-label">CONFLICT MONITOR</p><h2>事件監控</h2></div><span id="conflict-count" class="count-chip">0</span></div>
+            <div id="conflict-list" class="conflict-list" aria-live="polite"></div>
+          </article>
+        </aside>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel schedule-panel">
+          <div class="panel-head"><div><p class="section-label">FLIGHT BOARD</p><h2>航班與登機門</h2></div><div class="board-time"><span>模擬時間</span><strong id="board-clock">00:00</strong></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>航班</th><th>機型</th><th>登機門</th><th>抵達</th><th>離場</th><th>Turnaround</th><th>狀態</th></tr></thead>
+              <tbody id="flight-table"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel scenario-panel">
+          <p class="section-label">SCENARIO BRIEF</p>
+          <h2 id="scenario-title">正常營運</h2>
+          <p id="scenario-description" class="scenario-description">載入中…</p>
+          <div class="scenario-facts">
+            <div><span>USD Layer</span><code id="layer-name">normal.usda</code></div>
+            <div><span>資料類型</span><strong>FICTIONAL</strong></div>
+          </div>
+          <div class="notice-box"><span>i</span><p>此介面使用虛構資料展示OpenUSD數位孿生流程，不可用於航空營運或安全決策。</p></div>
+        </article>
+      </section>
+
+      <section class="passenger-grid">
+        <article class="panel guidance-panel">
+          <div class="panel-head">
+            <div><p class="section-label">GROUND SERVICE GUIDANCE</p><h2>地勤報到與登機引導</h2></div>
+            <div class="passenger-summary"><span>旅客總數</span><strong id="passenger-total">—</strong></div>
+          </div>
+          <div id="guidance-cards" class="guidance-cards"></div>
+        </article>
+
+        <article class="panel flow-panel">
+          <div class="panel-head compact"><div><p class="section-label">PASSENGER FLOW</p><h2>旅客動線健康度</h2></div><span id="flow-health" class="health-badge pass">NORMAL</span></div>
+          <div class="flow-metrics">
+            <div><span>已報到</span><strong id="checked-in-count">—</strong><small>PASSENGERS</small></div>
+            <div><span>排隊中</span><strong id="queue-count">—</strong><small>IN QUEUE</small></div>
+            <div><span>誤機風險</span><strong id="miss-risk-count">—</strong><small>AT RISK</small></div>
+          </div>
+          <div class="flow-note"><span class="pulse"></span><p id="flow-message">正在分析報到櫃檯與登機門動線…</p></div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <dialog id="acl-detail-dialog" class="acl-detail-dialog" aria-labelledby="acl-detail-title">
+    <div class="acl-dialog-head"><div><p class="section-label">NUCLEUS ACL AUDIT DETAILS</p><h2 id="acl-detail-title">ACL 稽核明細</h2><small id="acl-detail-subtitle">唯讀報告</small></div><button id="close-acl-detail" class="dialog-close" aria-label="關閉 ACL 稽核明細">×</button></div>
+    <div class="acl-detail-summary"><span id="acl-detail-filter">—</span><strong id="acl-detail-count">0 筆</strong></div>
+    <div class="table-scroll acl-detail-scroll"><table class="acl-detail-table"><thead><tr><th>Layer</th><th>群組／主體</th><th>預期</th><th>實際</th><th>結果</th><th>原因</th></tr></thead><tbody id="acl-detail-body"></tbody></table><div id="acl-detail-empty" class="acl-detail-empty">此分類目前沒有明細</div></div>
+  </dialog>
+  <dialog id="login-dialog" class="login-dialog">
+    <form id="login-form">
+      <p class="section-label">ENTERPRISE IDENTITY</p><h2>登入治理工作台</h2>
+      <label>企業帳號<select id="login-username"><option value="manager">機場治理主管</option><option value="manager.security">資安治理主管</option><option value="manager.release">發布治理主管</option><option value="ops.user">王小明（航務）</option><option value="ground.user">陳怡君（地勤）</option><option value="facility.user">林志豪（設施）</option><option value="viewer">唯讀訪客</option></select></label>
+      <label>Demo 密碼<input id="login-password" type="password" autocomplete="current-password" value="airport-demo"></label>
+      <small>PoC 預設密碼：airport-demo。正式環境請切換至企業 OIDC Gateway。</small>
+      <div><button type="button" id="cancel-login">取消</button><button type="submit" class="primary-action">登入</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/web/airport-compare-core.js"></script>
+  <script src="/web/dynamic-sim-core.js"></script>
+  <script src="/web/feedback-core.js"></script>
+  <script src="/web/permission-core.js"></script>
+  <script src="/web/acl-detail-core.js"></script>
+  <script src="/web/acl-trend-core.js"></script>
+  <script src="/web/whatif-core.js"></script>
+  <script src="/web/app.js"></script>
+</body>
+</html>

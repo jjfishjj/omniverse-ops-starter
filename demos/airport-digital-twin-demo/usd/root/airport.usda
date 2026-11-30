@@ -1,0 +1,37 @@
+#usda 1.0
+(
+    defaultPrim = "Airport"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Airport" (kind = "assembly")
+{
+    custom string demo:notice = "Fictional airport scene; not operational data"
+    def Xform "Infrastructure" (references = @../assets/infrastructure.usda@</Infrastructure>) {}
+    def Xform "Gates" (references = @../assets/gates.usda@</Gates>) {}
+    def Xform "Aircraft" (references = @../assets/aircraft.usda@</Aircraft>)
+    {
+        over "FO101"
+        {
+            double3 xformOp:translate = (-90, 8, 4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        over "FO202"
+        {
+            double3 xformOp:translate = (-30, 8, 4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        over "FO303"
+        {
+            double3 xformOp:translate = (30, 8, 4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        over "FO404"
+        {
+            double3 xformOp:translate = (90, 8, 4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+    def Xform "GroundVehicles" (references = @../assets/vehicles.usda@</GroundVehicles>) {}
+}

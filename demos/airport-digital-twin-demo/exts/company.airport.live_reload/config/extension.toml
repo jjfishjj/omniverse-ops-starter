@@ -1,0 +1,32 @@
+[core]
+reloadable = true
+order = 0
+
+[package]
+version = "0.1.0"
+title = "Airport Digital Twin Live Reload"
+description = "Watches the airport OpenUSD live session layer and refreshes it in the active Kit stage."
+category = "Simulation"
+keywords = ["OpenUSD", "digital twin", "airport", "live reload"]
+authors = ["Airport Digital Twin Demo"]
+
+[dependencies]
+"omni.usd" = {}
+"omni.kit.uiapp" = {}
+"omni.client.lib" = {}
+
+[[python.module]]
+name = "company.airport.live_reload"
+
+[settings]
+exts."company.airport.live_reload".enabled = true
+exts."company.airport.live_reload".pollIntervalSeconds = 0.5
+exts."company.airport.live_reload".sessionLayer = ""
+exts."company.airport.live_reload".nucleusUrl = ""
+exts."company.airport.live_reload".publishToNucleus = false
+exts."company.airport.live_reload".subscribeToNucleus = true
+exts."company.airport.live_reload".feedbackEnabled = true
+exts."company.airport.live_reload".webBridgeUrl = "http://127.0.0.1:8765"
+exts."company.airport.live_reload".airportId = "TPE"
+exts."company.airport.live_reload".role = "operations"
+exts."company.airport.live_reload".aclBaseUrl = ""

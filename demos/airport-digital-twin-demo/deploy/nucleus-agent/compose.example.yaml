@@ -1,0 +1,37 @@
+services:
+  nucleus-agent:
+    build:
+      context: ../..
+      dockerfile: deploy/nucleus-agent/Dockerfile
+      args:
+        OMNIVERSE_KIT_BASE_IMAGE: ${OMNIVERSE_KIT_BASE_IMAGE:?Use an approved NVIDIA Omniverse Kit image}
+    read_only: true
+    network_mode: host
+    volumes:
+      - ../../results/promotion_manifests:/manifests:ro
+      - ../../usd:/workspace/usd:ro
+    environment:
+      OMNIVERSE_NUCLEUS_URL: ${OMNIVERSE_NUCLEUS_URL:?required}
+    security_opt:
+      - no-new-privileges:true
+  connection-agent:
+    build:
+      context: ../..
+      dockerfile: deploy/nucleus-agent/Dockerfile
+      args:
+        OMNIVERSE_KIT_BASE_IMAGE: ${OMNIVERSE_KIT_BASE_IMAGE:?Use an approved NVIDIA Omniverse Kit image}
+    entrypoint: ["python3", "/opt/airport-agent/run_connection_agent.py"]
+    command: ["--bridge", "${AIRPORT_BRIDGE_URL:?required}", "--agent-id", "${AIRPORT_CONNECTION_AGENT_ID:-rtx-connection-agent}", "--workload-id", "${AIRPORT_AGENT_WORKLOAD_ID:?required}", "--auth-method", "${AIRPORT_AGENT_AUTH_METHOD:-mtls}", "--version", "${AIRPORT_CONNECTION_AGENT_VERSION:-1.0.0}", "--kit-version", "${OMNIVERSE_KIT_VERSION:-approved-image}", "--site", "${AIRPORT_CONNECTION_AGENT_SITE:-unassigned}", "--max-concurrent", "${AIRPORT_CONNECTION_AGENT_MAX_CONCURRENT:-1}"]
+    read_only: true
+    network_mode: host
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    volumes:
+      - ${AIRPORT_SECRET_MOUNT:?Mount an approved Secret Manager CSI or tmpfs path}:/run/secrets:ro
+    environment:
+      AIRPORT_CONNECTION_AGENT_ALLOWED_HOSTS: ${AIRPORT_CONNECTION_AGENT_ALLOWED_HOSTS:?Use exact approved hostnames}
+      AIRPORT_AGENT_WORKLOAD_ID: ${AIRPORT_AGENT_WORKLOAD_ID:?Use a unique SPIFFE URI or URN}
+      AIRPORT_AGENT_AUTH_METHOD: ${AIRPORT_AGENT_AUTH_METHOD:-mtls}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

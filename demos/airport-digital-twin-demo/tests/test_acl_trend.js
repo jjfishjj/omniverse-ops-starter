@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict"),core=require("../web/acl-trend-core.js");
+const newest={snapshotId:"b",receivedAt:"2026-08-02T02:00:00Z",summary:{excess:1},drift:{riskScore:70,riskDelta:20}};
+const oldest={snapshotId:"a",receivedAt:"2026-08-01T02:00:00Z",summary:{missing:1},drift:{riskScore:50,riskDelta:0}};
+const points=core.points([newest,oldest]);
+assert.equal(points[0].snapshotId,"a");
+assert.equal(points[1].snapshotId,"b");
+assert.ok(points[1].y<points[0].y);
+assert.equal(core.trendLabel(20),"風險 +20");
+assert.equal(core.trendLabel(-4),"風險 -4");
+assert.equal(core.preferredFilter(newest),"excess");
+assert.equal(core.preferredFilter({summary:{errors:2}}),"errors");
+console.log("ACL audit trend tests passed");

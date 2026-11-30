@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "defaultRole": "viewer",
+  "roles": {
+    "viewer": {
+      "label": "檢視者",
+      "group": "airport-viewers",
+      "layer": null,
+      "capabilities": [],
+      "description": "可查看合成場景與 KPI，不可回寫。"
+    },
+    "operations": {
+      "label": "航務",
+      "group": "airport-operations",
+      "layer": "usd/departments/operations.usda",
+      "capabilities": ["simulation.time", "simulation.loadPercent", "simulation.phase", "aircraft.assignedGate", "aircraft.position", "gate.conflict"],
+      "description": "管理航班、登機門指派、時間軸與航機位置。"
+    },
+    "ground": {
+      "label": "地勤",
+      "group": "airport-ground",
+      "layer": "usd/departments/ground_services.usda",
+      "capabilities": ["simulation.loadPercent", "gate.conflict"],
+      "description": "管理旅客負載、地勤資源與現場衝突回報。"
+    },
+    "facilities": {
+      "label": "設施",
+      "group": "airport-facilities",
+      "layer": "usd/departments/facilities.usda",
+      "capabilities": ["gate.closed"],
+      "description": "管理登機門與基礎設施可用狀態。"
+    },
+    "management": {
+      "label": "管理者",
+      "group": "airport-management",
+      "layer": "usd/departments/management.usda",
+      "capabilities": ["*"],
+      "description": "可跨部門協調、回寫所有核准欄位並管理 ACL。"
+    }
+  },
+  "layerOrder": ["facilities", "ground", "operations", "management"]
+}

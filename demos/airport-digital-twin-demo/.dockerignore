@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+node_modules
+results/*
+!results/.gitkeep
+usd/runtime/*
+!usd/runtime/.gitkeep
+*.png
+*.log

@@ -1,0 +1,43 @@
+#usda 1.0
+(
+    defaultPrim = "Airport"
+    startTimeCode = 0
+    endTimeCode = 140
+    timeCodesPerSecond = 1
+    metersPerUnit = 1
+    subLayers = [@../root/airport.usda@]
+    upAxis = "Z"
+)
+
+over "Airport"
+{
+    custom string scenario:name = "dynamic_stress"
+    custom string scenario:description = "Fictional synchronized stress-test timeline"
+    custom float simulation:passengerLoad.timeSamples = { 0: 1.5, 20: 1.5, 75: 1.5, 110: 1.5 }
+    custom token simulation:phase.timeSamples = { 0: "baseline", 20: "surge", 40: "delay", 55: "conflict", 75: "response", 85: "resolved", 110: "recovery" }
+
+    over "Gates"
+    {
+        over "A2"
+        {
+            custom bool operations:conflict.timeSamples = { 0: false, 55: true, 85: false }
+            color3f[] primvars:displayColor.timeSamples = { 0: [(0.08, 0.32, 0.48)], 55: [(0.95, 0.08, 0.06)], 85: [(0.08, 0.32, 0.48)] }
+        }
+        over "A3"
+        {
+            custom bool operations:conflict.timeSamples = { 0: false, 55: true, 85: false }
+            color3f[] primvars:displayColor.timeSamples = { 0: [(0.08, 0.32, 0.48)], 55: [(0.95, 0.08, 0.06)], 85: [(0.08, 0.32, 0.48)] }
+        }
+    }
+    over "Aircraft"
+    {
+        over "FO202"
+        {
+            custom int operations:departureDelayMinutes.timeSamples = { 0: 0, 40: 12, 100: 4, 110: 0 }
+        }
+        over "FO303"
+        {
+            custom int operations:departureDelayMinutes.timeSamples = { 0: 0, 40: 9, 100: 3, 110: 0 }
+        }
+    }
+}

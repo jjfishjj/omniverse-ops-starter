@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "channels": ["slack", "teams"],
+  "environmentVariables": {
+    "slack": "AIRPORT_SLACK_WEBHOOK_URL",
+    "teams": "AIRPORT_TEAMS_WEBHOOK_URL"
+  },
+  "notes": "Webhook secrets are never stored in this file. Configure environment variables only on the bridge host."
+}

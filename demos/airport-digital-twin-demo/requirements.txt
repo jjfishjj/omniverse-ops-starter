@@ -1,0 +1,2 @@
+# Runtime dependency for the management PDF exports.
+reportlab>=4.0,<5

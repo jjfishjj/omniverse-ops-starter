@@ -1,0 +1,32 @@
+services:
+  airport-digital-twin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: airport-digital-twin-demo:local
+    ports:
+      - "${PORT:-8765}:${PORT:-8765}"
+    environment:
+      PORT: "${PORT:-8765}"
+      AIRPORT_IDENTITY_MODE: "${AIRPORT_IDENTITY_MODE:-local-demo}"
+      AIRPORT_CONNECTION_AGENT_DEMO: "${AIRPORT_CONNECTION_AGENT_DEMO:-1}"
+      AIRPORT_ALLOW_LEGACY_DEPLOY_TOKEN: "${AIRPORT_ALLOW_LEGACY_DEPLOY_TOKEN:-0}"
+      AIRPORT_REQUIRE_AGENT_ATTESTATION_VERIFIER: "${AIRPORT_REQUIRE_AGENT_ATTESTATION_VERIFIER:-0}"
+      OMNIVERSE_NUCLEUS_URL: "${OMNIVERSE_NUCLEUS_URL:-}"
+      AIRPORT_OIDC_PROXY_SECRET: "${AIRPORT_OIDC_PROXY_SECRET:-}"
+      AIRPORT_WORKLOAD_PROXY_SECRET: "${AIRPORT_WORKLOAD_PROXY_SECRET:-}"
+      AIRPORT_SIGNING_SECRET: "${AIRPORT_SIGNING_SECRET:-}"
+    volumes:
+      - ./results:/app/results
+      - ./usd/runtime:/app/usd/runtime
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python3 -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.getenv('PORT','8765')+'/web/').read(1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

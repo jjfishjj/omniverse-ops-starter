@@ -121,6 +121,20 @@ kit-extension/exts/omniverse.ops.starter
 
 若啟動 `scripts/telemetry_server.py`，web demo 會自動切換成 live telemetry dashboard，顯示 WebSocket 狀態、即時感測器值、KPI 與 AMR mission progress。
 
+## Airport Digital Twin Demo
+
+此 repository 也收錄獨立的機場營運數位孿生 Demo，位於 [`demos/airport-digital-twin-demo`](demos/airport-digital-twin-demo/README.md)。它包含多機場 KPI、旅客與地勤情境、OpenUSD session layer、治理控制台及容器部署設定，與上方工廠 starter 分開維護。
+
+在 repo 根目錄啟動機場 Demo：
+
+```bash
+cd demos/airport-digital-twin-demo
+cp .env.example .env
+docker compose up --build
+```
+
+機場 Demo 的 CI 和 GHCR 發布 workflow 位於 repo 根目錄的 `.github/workflows/airport-demo-ci.yml` 和 `airport-demo-publish.yml`。完整部署說明請看 [機場 Demo 部署指南](demos/airport-digital-twin-demo/docs/github-deployment.md)。
+
 ## 延伸文件
 
 - [USD Layers and Variants](docs/usd-layers-and-variants.md)

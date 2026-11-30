@@ -1,0 +1,11 @@
+#usda 1.0
+(
+    defaultPrim = "Airport"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+over "Airport"
+{
+    custom string collaboration:owner = "airport-ground"
+    over "GroundVehicles" {}
+}

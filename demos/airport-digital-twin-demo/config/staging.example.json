@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "nucleusBaseUrl": "omniverse://nucleus.example.com/Projects/AirportDigitalTwin",
+  "reviewLayer": "usd/reviews/approved_changes.usda",
+  "stagingLayer": "usd/staging/airport_staging.usda",
+  "productionLayer": "usd/root/airport.usda",
+  "publishMode": "DRY_RUN",
+  "requireSignedApproval": true,
+  "notes": "Production is immutable from this demo. Promotion targets Staging only and must be executed from an authenticated Omniverse environment."
+}

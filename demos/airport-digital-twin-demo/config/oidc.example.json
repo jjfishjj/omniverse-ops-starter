@@ -1,0 +1,24 @@
+{
+  "mode": "oidc-proxy",
+  "providers": {
+    "entra": {
+      "issuerTemplate": "https://login.microsoftonline.com/{tenantId}/v2.0",
+      "clientIdEnvironment": "AIRPORT_OIDC_CLIENT_ID",
+      "tenantIdEnvironment": "AIRPORT_ENTRA_TENANT_ID",
+      "groupClaim": "groups"
+    },
+    "okta": {
+      "issuerTemplate": "https://{oktaDomain}/oauth2/default",
+      "clientIdEnvironment": "AIRPORT_OIDC_CLIENT_ID",
+      "domainEnvironment": "AIRPORT_OKTA_DOMAIN",
+      "groupClaim": "groups"
+    }
+  },
+  "gatewayRequirements": [
+    "Validate issuer, audience, signature, nonce and token expiry",
+    "Strip inbound X-Forwarded-User/Groups/Name headers",
+    "Inject X-Airport-Proxy-Secret from a protected secret store",
+    "Validate origin/CSRF and inject X-Airport-CSRF-Verified: true for mutations",
+    "Use TLS between gateway and bridge"
+  ]
+}

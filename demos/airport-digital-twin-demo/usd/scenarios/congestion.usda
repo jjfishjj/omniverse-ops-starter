@@ -1,0 +1,24 @@
+#usda 1.0
+(
+    defaultPrim = "Airport"
+    metersPerUnit = 1
+    subLayers = [@../root/airport.usda@]
+    upAxis = "Z"
+)
+
+over "Airport"
+{
+    custom string scenario:name = "congestion"
+    custom string scenario:description = "Delayed departures and compressed arrivals"
+    over "Aircraft"
+    {
+        over "FO303" { custom int operations:arrivalShiftMinutes = -5
+        }
+        over "FO404" { custom int operations:arrivalShiftMinutes = -10
+        }
+        over "FO101" { custom int operations:departureDelayMinutes = 12
+        }
+        over "FO202" { custom int operations:departureDelayMinutes = 8
+        }
+    }
+}

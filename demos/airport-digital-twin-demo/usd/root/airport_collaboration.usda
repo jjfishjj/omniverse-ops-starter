@@ -1,0 +1,13 @@
+#usda 1.0
+(
+    defaultPrim = "Airport"
+    metersPerUnit = 1
+    upAxis = "Z"
+    subLayers = [
+        @airport.usda@,
+        @../departments/facilities.usda@,
+        @../departments/ground_services.usda@,
+        @../departments/operations.usda@,
+        @../departments/management.usda@
+    ]
+)

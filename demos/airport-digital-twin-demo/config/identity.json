@@ -1,0 +1,14 @@
+{
+  "mode": "local-demo",
+  "sessionHours": 8,
+  "users": [
+    {"username": "ops.user", "displayName": "王小明（航務）", "groups": ["airport-operations"]},
+    {"username": "ground.user", "displayName": "陳怡君（地勤）", "groups": ["airport-ground"]},
+    {"username": "facility.user", "displayName": "林志豪（設施）", "groups": ["airport-facilities"]},
+    {"username": "manager", "displayName": "機場治理主管", "groups": ["airport-management"]},
+    {"username": "manager.security", "displayName": "資安治理主管", "groups": ["airport-management"]},
+    {"username": "manager.release", "displayName": "發布治理主管", "groups": ["airport-management"]},
+    {"username": "viewer", "displayName": "唯讀訪客", "groups": ["airport-viewers"]}
+  ],
+  "warning": "local-demo is for PoC only. Set AIRPORT_IDENTITY_MODE=oidc-proxy behind a verified enterprise OIDC gateway for deployment."
+}

@@ -1,0 +1,38 @@
+#usda 1.0
+(
+    defaultPrim = "Infrastructure"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Infrastructure" (kind = "component")
+{
+    def Cube "Ground"
+    {
+        double3 xformOp:scale = (450, 230, 0.05)
+        double3 xformOp:translate = (0, -55, -0.05)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.12, 0.14, 0.16)]
+    }
+    def Cube "Runway"
+    {
+        double3 xformOp:scale = (450, 22.5, 0.1)
+        double3 xformOp:translate = (0, -260, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.08, 0.09, 0.1)]
+    }
+    def Cube "Taxiway_A"
+    {
+        double3 xformOp:scale = (350, 12, 0.08)
+        double3 xformOp:translate = (0, -95, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.16, 0.17, 0.18)]
+    }
+    def Cube "Terminal"
+    {
+        double3 xformOp:scale = (130, 22.5, 12)
+        double3 xformOp:translate = (0, 80, 12)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.28, 0.42, 0.58)]
+    }
+}

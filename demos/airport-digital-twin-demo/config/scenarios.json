@@ -1,0 +1,5 @@
+{
+  "normal": {"description": "Baseline four-flight operation", "closed_gates": [], "arrival_shift": {}, "departure_delay": {}, "passenger_queue_multiplier": 1.0, "walk_delay_minutes": 0},
+  "congestion": {"description": "Two delayed departures create taxiway and passenger pressure", "closed_gates": [], "arrival_shift": {"FO303": -5, "FO404": -10}, "departure_delay": {"FO101": 12, "FO202": 8}, "passenger_queue_multiplier": 2.4, "walk_delay_minutes": 5},
+  "gate_closure": {"description": "Gate A2 is unavailable; FO202 and its passengers move to A3 while FO303 is rescheduled", "closed_gates": ["A2"], "gate_override": {"FO202": "A3"}, "arrival_shift": {"FO303": 49}, "departure_delay": {"FO303": 49}, "passenger_queue_multiplier": 1.25, "walk_delay_minutes": 3}
+}

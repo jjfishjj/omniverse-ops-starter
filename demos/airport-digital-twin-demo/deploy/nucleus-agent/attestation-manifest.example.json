@@ -1,0 +1,12 @@
+{
+  "agentId": "rtx-connection-agent",
+  "imageRef": "registry.company.example/airport/agent@sha256:<64-hex-digest>",
+  "imageDigest": "sha256:<64-hex-digest>",
+  "signatureIssuer": "cosign",
+  "sbomPath": "/run/secrets/workload/agent.sbom.json",
+  "sbomDigest": "sha256:<64-hex-digest>",
+  "hostTrustReport": "/run/secrets/workload/host-trust.json",
+  "kitVersion": "Kit-106.5",
+  "minimumKitVersion": "Kit-106.5",
+  "expiresAt": "2030-01-01T01:00:00Z"
+}

@@ -1,0 +1,30 @@
+#usda 1.0
+(
+    defaultPrim = "Airport"
+    metersPerUnit = 1
+    subLayers = [@../root/airport.usda@]
+    upAxis = "Z"
+)
+
+over "Airport"
+{
+    custom string scenario:name = "gate_closure"
+    over "Gates"
+    {
+        over "A2"
+        {
+            custom bool operations:closed = true
+            color3f[] primvars:displayColor = [(0.75, 0.08, 0.08)]
+        }
+    }
+    over "Aircraft"
+    {
+        over "FO202" { custom string operations:assignedGate = "A3"
+        }
+        over "FO303"
+        {
+            custom int operations:arrivalShiftMinutes = 49
+            custom int operations:departureDelayMinutes = 49
+        }
+    }
+}

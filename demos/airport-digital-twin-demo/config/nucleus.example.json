@@ -1,0 +1,6 @@
+{
+  "enabled": false,
+  "session_url": "omniverse://nucleus.example.com/Projects/AirportDigitalTwin/usd/runtime/live_session.usda",
+  "publish_from_web_bridge": false,
+  "notes": "Set this URL in the Kit extension setting /exts/company.airport.live_reload/nucleusUrl. Authentication remains managed by Omniverse Kit."
+}

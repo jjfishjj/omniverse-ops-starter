@@ -1,0 +1,34 @@
+{
+  "name": "Formosa International Airport Demo",
+  "fictional": true,
+  "units": "meters",
+  "up_axis": "Z",
+  "terminal": {"center": [0, 80, 12], "size": [260, 45, 24]},
+  "runway": {"center": [0, -260, 0], "size": [900, 45, 0.2]},
+  "taxiway": {"name": "Taxiway_A", "center_y": -95, "length": 700, "width": 24},
+  "gates": [
+    {"name": "A1", "position": [-90, 42, 0], "taxi_entry": [-90, -95, 0]},
+    {"name": "A2", "position": [-30, 42, 0], "taxi_entry": [-30, -95, 0]},
+    {"name": "A3", "position": [30, 42, 0], "taxi_entry": [30, -95, 0]},
+    {"name": "A4", "position": [90, 42, 0], "taxi_entry": [90, -95, 0]}
+  ],
+  "aircraft": [
+    {"flight": "FO101", "type": "A320", "gate": "A1", "arrival": 0, "departure": 48, "taxi_in_start": 0, "taxi_in_end": 7, "taxi_out_start": 48, "taxi_out_end": 56},
+    {"flight": "FO202", "type": "A320", "gate": "A2", "arrival": 12, "departure": 63, "taxi_in_start": 12, "taxi_in_end": 20, "taxi_out_start": 63, "taxi_out_end": 71},
+    {"flight": "FO303", "type": "A321", "gate": "A3", "arrival": 25, "departure": 78, "taxi_in_start": 25, "taxi_in_end": 33, "taxi_out_start": 78, "taxi_out_end": 87},
+    {"flight": "FO404", "type": "A320", "gate": "A4", "arrival": 37, "departure": 92, "taxi_in_start": 37, "taxi_in_end": 45, "taxi_out_start": 92, "taxi_out_end": 100}
+  ],
+  "ground_vehicles": [
+    {"name": "Baggage_01", "type": "baggage", "position": [-105, 58, 0]},
+    {"name": "Baggage_02", "type": "baggage", "position": [-45, 58, 0]},
+    {"name": "Fuel_01", "type": "fuel", "position": [45, 58, 0]},
+    {"name": "Pushback_01", "type": "tug", "position": [105, 58, 0]}
+  ],
+  "passenger_operations": [
+    {"flight": "FO101", "checkin_zone": "C01–C04", "passengers": 156, "checked_in": 151, "queue": 4, "walk_minutes": 7, "boarding_open": 20, "boarding_close": 43, "assistance": 3},
+    {"flight": "FO202", "checkin_zone": "C05–C08", "passengers": 168, "checked_in": 159, "queue": 7, "walk_minutes": 9, "boarding_open": 35, "boarding_close": 58, "assistance": 5},
+    {"flight": "FO303", "checkin_zone": "D01–D04", "passengers": 184, "checked_in": 170, "queue": 11, "walk_minutes": 11, "boarding_open": 50, "boarding_close": 73, "assistance": 4},
+    {"flight": "FO404", "checkin_zone": "D05–D08", "passengers": 162, "checked_in": 154, "queue": 6, "walk_minutes": 13, "boarding_open": 64, "boarding_close": 87, "assistance": 2}
+  ],
+  "rules": {"minimum_gate_buffer_min": 8, "minimum_taxiway_separation_min": 3, "target_turnaround_min": 55}
+}
