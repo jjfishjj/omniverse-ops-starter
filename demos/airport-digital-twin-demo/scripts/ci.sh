@@ -9,6 +9,7 @@ if ! "$PYTHON" -c "import reportlab" >/dev/null 2>&1; then
   "$PYTHON" -m pip install -r requirements.txt
 fi
 "$PYTHON" -m py_compile src/*.py scripts/*.py
+"$PYTHON" src/usd_event_layers.py >/dev/null
 "$PYTHON" -m unittest discover -s tests -v
 
 node --check web/app.js
