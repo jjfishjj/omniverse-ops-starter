@@ -10,6 +10,9 @@ if ! "$PYTHON" -c "import reportlab" >/dev/null 2>&1; then
 fi
 "$PYTHON" -m py_compile src/*.py scripts/*.py
 "$PYTHON" src/usd_event_layers.py >/dev/null
+"$PYTHON" src/simulator.py --scenario normal >/dev/null
+"$PYTHON" src/simulator.py --scenario congestion >/dev/null
+"$PYTHON" src/simulator.py --scenario gate_closure >/dev/null
 "$PYTHON" -m unittest discover -s tests -v
 
 node --check web/app.js
